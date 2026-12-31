@@ -260,9 +260,13 @@
   let aiConfig = safeGet(AI_KEY) || {
     provider: 'gemini',
     baseUrl: 'https://api.openai.com/v1',
-    model: 'gemini-2.5-flash',
+    model: 'gemini-3.5-flash-lite',
     apiKey: ''
   };
+  if (aiConfig.provider === 'gemini' && aiConfig.model === 'gemini-2.5-flash') {
+    aiConfig.model = 'gemini-3.5-flash-lite';
+    safeSet(AI_KEY, aiConfig);
+  }
 
   let swapSourceId = null;
   let countdownTimer = null;
@@ -1367,7 +1371,7 @@ Respond clearly with 3 concise sections:
     const timer = setTimeout(() => controller.abort(), 45000);
     try {
       if (aiConfig.provider === 'gemini') {
-        const model = aiConfig.model || 'gemini-2.5-flash';
+        const model = (aiConfig.model || 'gemini-3.5-flash-lite').trim().replace(/^models\//i, '');
         const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(aiConfig.apiKey.trim())}`;
         const body = {
           contents: [{ parts: [{ text: prompt }] }],
@@ -1451,7 +1455,7 @@ Respond clearly with 3 concise sections:
   function openAiModal() {
     document.getElementById('ai-provider').value = aiConfig.provider;
     document.getElementById('ai-base-url').value = aiConfig.baseUrl || 'https://api.openai.com/v1';
-    document.getElementById('ai-model').value = aiConfig.model || 'gemini-2.5-flash';
+    document.getElementById('ai-model').value = aiConfig.model || 'gemini-3.5-flash-lite';
     document.getElementById('ai-api-key').value = aiConfig.apiKey || '';
     toggleProviderFields();
     document.getElementById('ai-modal').classList.remove('hidden');
@@ -1461,7 +1465,7 @@ Respond clearly with 3 concise sections:
     const p = document.getElementById('ai-provider').value;
     document.getElementById('ai-base-url-wrap').classList.toggle('hidden', p === 'gemini');
     document.getElementById('ai-model-hint').innerHTML = p === 'gemini'
-      ? 'Recommended: <code>gemini-2.5-flash</code> or <code>gemini-2.5-pro</code>'
+      ? 'Recommended: <code>gemini-3.5-flash-lite</code> or <code>gemini-3.5-pro</code>'
       : 'Examples: <code>gpt-4o-mini</code>, <code>llama-3.3-70b-versatile</code>, <code>anthropic/claude-3.5-sonnet</code>';
   }
 
@@ -1506,7 +1510,7 @@ Respond clearly with 3 concise sections:
       e.preventDefault();
       aiConfig.provider = document.getElementById('ai-provider').value;
       aiConfig.baseUrl = document.getElementById('ai-base-url').value.trim();
-      aiConfig.model = document.getElementById('ai-model').value.trim() || (aiConfig.provider === 'gemini' ? 'gemini-2.5-flash' : 'gpt-4o-mini');
+      aiConfig.model = document.getElementById('ai-model').value.trim() || (aiConfig.provider === 'gemini' ? 'gemini-3.5-flash-lite' : 'gpt-4o-mini');
       aiConfig.apiKey = document.getElementById('ai-api-key').value.trim();
       saveAiConfig();
       document.getElementById('ai-modal').classList.add('hidden');
