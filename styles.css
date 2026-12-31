@@ -1,0 +1,221 @@
+/* StriderPlan — Custom Athletic Styles */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+:root {
+  --bg: #f8fafc;
+  --surface: #ffffff;
+  --surface-alt: #f1f5f9;
+  --border: #e2e8f0;
+  --text: #0f172a;
+  --text-muted: #64748b;
+  --accent: #0f766e;
+  --accent-hover: #0d9488;
+  --accent-soft: #ccfbf1;
+  --accent-text: #0f766e;
+  --danger: #dc2626;
+  --warning: #d97706;
+  --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+
+.dark {
+  --bg: #0b1120;
+  --surface: #111827;
+  --surface-alt: #1e293b;
+  --border: #263244;
+  --text: #f1f5f9;
+  --text-muted: #94a3b8;
+  --accent: #14b8a6;
+  --accent-hover: #2dd4bf;
+  --accent-soft: rgba(20, 184, 166, 0.16);
+  --accent-text: #5eead4;
+  --danger: #f87171;
+  --warning: #fbbf24;
+  --shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  background-color: var(--bg);
+  color: var(--text);
+  -webkit-font-smoothing: antialiased;
+}
+
+.sp-surface {
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow);
+}
+
+.sp-surface-alt {
+  background-color: var(--surface-alt);
+  border: 1px solid var(--border);
+}
+
+.sp-input {
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text);
+  border-radius: 0.5rem;
+  padding: 0.5rem 0.75rem;
+  font-size: 0.875rem;
+  width: 100%;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.sp-input:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.sp-btn-primary {
+  background-color: var(--accent);
+  color: #ffffff;
+  font-weight: 600;
+  border-radius: 0.5rem;
+  padding: 0.5rem 0.9rem;
+  font-size: 0.875rem;
+  transition: background-color 0.15s ease, transform 0.08s ease;
+  cursor: pointer;
+}
+
+.sp-btn-primary:hover {
+  background-color: var(--accent-hover);
+}
+
+.sp-btn-primary:active {
+  transform: scale(0.98);
+}
+
+.sp-btn-secondary {
+  background-color: var(--surface-alt);
+  color: var(--text);
+  border: 1px solid var(--border);
+  font-weight: 500;
+  border-radius: 0.5rem;
+  padding: 0.45rem 0.8rem;
+  font-size: 0.8125rem;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+  cursor: pointer;
+}
+
+.sp-btn-secondary:hover {
+  border-color: var(--accent);
+}
+
+.sp-tab {
+  padding: 0.55rem 0.9rem;
+  border-radius: 0.5rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.sp-tab:hover {
+  color: var(--text);
+  background-color: var(--surface-alt);
+}
+
+.sp-tab.active {
+  background-color: var(--accent-soft);
+  color: var(--accent-text);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Workout Type Badges */
+.wk-easy { background: rgba(16, 185, 129, 0.14); color: #047857; border: 1px solid rgba(16, 185, 129, 0.3); }
+.dark .wk-easy { color: #6ee7b7; }
+.wk-tempo { background: rgba(245, 158, 11, 0.14); color: #b45309; border: 1px solid rgba(245, 158, 11, 0.35); }
+.dark .wk-tempo { color: #fcd34d; }
+.wk-intervals { background: rgba(239, 68, 68, 0.14); color: #b91c1c; border: 1px solid rgba(239, 68, 68, 0.32); }
+.dark .wk-intervals { color: #fca5a5; }
+.wk-strides { background: rgba(14, 165, 233, 0.14); color: #0369a1; border: 1px solid rgba(14, 165, 233, 0.3); }
+.dark .wk-strides { color: #7dd3fc; }
+.wk-long { background: rgba(99, 102, 241, 0.15); color: #4338ca; border: 1px solid rgba(99, 102, 241, 0.32); }
+.dark .wk-long { color: #a5b4fc; }
+.wk-cross { background: rgba(168, 85, 247, 0.14); color: #7e22ce; border: 1px solid rgba(168, 85, 247, 0.3); }
+.dark .wk-cross { color: #d8b4fe; }
+.wk-rest { background: rgba(100, 116, 139, 0.12); color: #475569; border: 1px dashed rgba(100, 116, 139, 0.35); }
+.dark .wk-rest { color: #cbd5e1; }
+
+/* Drag & Drop */
+.day-card {
+  transition: transform 0.12s ease, border-color 0.12s ease, box-shadow 0.12s ease;
+}
+
+.day-card.drag-over {
+  border: 2px dashed var(--accent) !important;
+  background-color: var(--accent-soft) !important;
+  transform: scale(1.01);
+}
+
+.day-card.swap-selected {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Modal Backdrop */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background-color: rgba(15, 23, 42, 0.58);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  z-index: 50;
+}
+
+.modal-panel {
+  width: 100%;
+  max-height: 90vh;
+  overflow-y: auto;
+  border-radius: 1rem;
+}
+
+/* Toast */
+#toast-container {
+  position: fixed;
+  bottom: 1.25rem;
+  right: 1.25rem;
+  z-index: 80;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.toast {
+  background-color: #0f172a;
+  color: #f8fafc;
+  padding: 0.7rem 1rem;
+  border-radius: 0.65rem;
+  font-size: 0.85rem;
+  font-weight: 500;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+  border-left: 4px solid var(--accent);
+  max-width: 340px;
+}
+
+.toast.error {
+  border-left-color: #ef4444;
+}
+
+@media (max-width: 640px) {
+  .sp-tab {
+    padding: 0.45rem 0.65rem;
+    font-size: 0.75rem;
+  }
+}

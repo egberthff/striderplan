@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StriderPlan — Race & Training Planner</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script>
+    tailwind.config = { darkMode: 'class' };
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="min-h-screen flex flex-col">
+  <!-- Header -->
+  <header class="sp-surface sticky top-0 z-30 border-b">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl flex items-center justify-center text-white font-bold shadow-sm" style="background: linear-gradient(135deg, #0f766e, #14b8a6);">
+          <i data-lucide="activity" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <div class="font-extrabold text-base tracking-tight leading-none">StriderPlan</div>
+          <div class="text-[11px] leading-tight mt-0.5" style="color: var(--text-muted);">Race &amp; Training Planner</div>
+        </div>
+      </div>
+
+      <div class="flex items-center flex-wrap gap-2">
+        <select id="header-race-select" class="sp-input !w-auto !py-1.5 !text-xs font-semibold max-w-[280px]" aria-label="Select active race"></select>
+
+        <button id="unit-toggle-btn" class="sp-btn-secondary !py-1.5 !px-2.5 text-xs font-semibold" title="Toggle km / mi">
+          <span id="unit-label">km</span>
+        </button>
+
+        <button id="ai-settings-btn" class="sp-btn-secondary !py-1.5 !px-2.5 flex items-center gap-1.5 text-xs" title="AI Settings">
+          <i data-lucide="sparkles" class="w-3.5 h-3.5" style="color: var(--accent);"></i>
+          <span class="hidden sm:inline">AI Settings</span>
+          <span id="ai-status-dot" class="w-2 h-2 rounded-full bg-slate-400"></span>
+        </button>
+
+        <button id="theme-toggle-btn" class="sp-btn-secondary !py-1.5 !px-2" aria-label="Toggle dark mode" title="Toggle dark/light mode">
+          <i data-lucide="moon" class="w-4 h-4"></i>
+        </button>
+
+        <div class="relative">
+          <button id="data-menu-btn" class="sp-btn-secondary !py-1.5 !px-2.5 flex items-center gap-1 text-xs">
+            <i data-lucide="database" class="w-3.5 h-3.5"></i>
+            <span class="hidden md:inline">Data</span>
+          </button>
+          <div id="data-menu" class="hidden absolute right-0 mt-2 w-48 sp-surface rounded-xl py-1.5 z-40">
+            <button id="btn-export-json" class="w-full text-left px-3.5 py-2 text-xs hover:bg-teal-500/10 flex items-center gap-2">
+              <i data-lucide="download" class="w-3.5 h-3.5"></i> Export JSON Backup
+            </button>
+            <button id="btn-import-trigger" class="w-full text-left px-3.5 py-2 text-xs hover:bg-teal-500/10 flex items-center gap-2">
+              <i data-lucide="upload" class="w-3.5 h-3.5"></i> Import JSON Backup
+            </button>
+            <button id="btn-load-sample" class="w-full text-left px-3.5 py-2 text-xs hover:bg-teal-500/10 flex items-center gap-2">
+              <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Load Sample Data
+            </button>
+            <input type="file" id="import-file-input" accept="application/json" class="hidden" />
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 pb-2.5 flex items-center gap-1.5 overflow-x-auto">
+      <button class="sp-tab active" data-tab="overview">Overview</button>
+      <button class="sp-tab" data-tab="races">Races &amp; Pace</button>
+      <button class="sp-tab" data-tab="plan">Training Plan</button>
+      <button class="sp-tab" data-tab="log">Log &amp; History</button>
+      <button class="sp-tab" data-tab="ai">AI Coach</button>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-5">
+    <section id="tab-overview" class="tab-panel"></section>
+    <section id="tab-races" class="tab-panel hidden"></section>
+    <section id="tab-plan" class="tab-panel hidden"></section>
+    <section id="tab-log" class="tab-panel hidden"></section>
+    <section id="tab-ai" class="tab-panel hidden"></section>
+  </main>
+
+  <footer class="border-t py-4 mt-8 text-center text-xs" style="border-color: var(--border); color: var(--text-muted);">
+    StriderPlan runs 100% client-side. All races, training logs, and optional API keys stay in your browser's localStorage.
+  </footer>
+
+  <!-- Workout Edit / Log Modal -->
+  <div id="workout-modal" class="modal-backdrop hidden">
+    <div class="modal-panel sp-surface max-w-xl p-5 sm:p-6">
+      <div class="flex items-center justify-between mb-4">
+        <div>
+          <h3 id="wk-modal-title" class="font-bold text-lg">Workout Details</h3>
+          <p id="wk-modal-subtitle" class="text-xs" style="color: var(--text-muted);"></p>
+        </div>
+        <button id="wk-modal-close" class="sp-btn-secondary !p-1.5" aria-label="Close"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <form id="workout-form" class="space-y-4">
+        <input type="hidden" id="wk-id" />
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold mb-1">Workout Type</label>
+            <select id="wk-type" class="sp-input">
+              <option value="Easy Run">Easy Run</option>
+              <option value="Tempo Run">Tempo Run</option>
+              <option value="Intervals">Intervals / Speedwork</option>
+              <option value="Strides">Strides</option>
+              <option value="Long Run">Long Run</option>
+              <option value="Cross-Training">Cross-Training</option>
+              <option value="Rest Day">Rest Day</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1">Status</label>
+            <select id="wk-status" class="sp-input">
+              <option value="Planned">Planned</option>
+              <option value="Completed">Completed</option>
+              <option value="Modified">Modified</option>
+              <option value="Skipped">Skipped</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1">Planned Distance (<span class="unit-text">km</span>)</label>
+            <input type="number" step="0.1" min="0" id="wk-planned-dist" class="sp-input tabular-nums" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1">Target Pace</label>
+            <input type="text" id="wk-target-pace" class="sp-input" placeholder="e.g. 6:15–6:45 /km" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1">Planned Description</label>
+          <input type="text" id="wk-desc" class="sp-input" placeholder="e.g. 2 km warm-up, 4 km tempo, 2 km cool-down" />
+        </div>
+
+        <div class="pt-3 border-t" style="border-color: var(--border);">
+          <div class="text-xs font-bold uppercase tracking-wider mb-2.5" style="color: var(--accent-text);">Actual Performance Log</div>
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+            <div>
+              <label class="block text-xs font-semibold mb-1">Actual Dist (<span class="unit-text">km</span>)</label>
+              <input type="number" step="0.01" min="0" id="wk-actual-dist" class="sp-input tabular-nums" placeholder="0.0" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold mb-1">Moving Time</label>
+              <input type="text" id="wk-actual-time" class="sp-input tabular-nums" placeholder="hh:mm:ss" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold mb-1">Auto Avg Pace</label>
+              <input type="text" id="wk-actual-pace" class="sp-input tabular-nums" readonly placeholder="—" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold mb-1">Elev Gain (<span class="elev-unit-text">m</span>)</label>
+              <input type="number" step="1" min="0" id="wk-elev" class="sp-input tabular-nums" placeholder="0" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold mb-1">Avg HR (bpm)</label>
+              <input type="number" step="1" min="40" max="230" id="wk-hr" class="sp-input tabular-nums" placeholder="152" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold mb-1">RPE (1–10)</label>
+              <input type="number" step="1" min="1" max="10" id="wk-rpe" class="sp-input tabular-nums" placeholder="6" />
+            </div>
+          </div>
+          <div class="mt-3">
+            <label class="block text-xs font-semibold mb-1">Qualitative Notes</label>
+            <textarea id="wk-notes" rows="2" class="sp-input" placeholder="How did legs feel? Weather, fueling, splits..."></textarea>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between pt-2">
+          <button type="button" id="wk-clear-log" class="text-xs font-medium hover:underline" style="color: var(--danger);">Clear Log Data</button>
+          <div class="flex gap-2">
+            <button type="button" id="wk-cancel-btn" class="sp-btn-secondary">Cancel</button>
+            <button type="submit" class="sp-btn-primary">Save Workout</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- AI Settings Modal -->
+  <div id="ai-modal" class="modal-backdrop hidden">
+    <div class="modal-panel sp-surface max-w-lg p-5 sm:p-6">
+      <div class="flex items-center justify-between mb-3">
+        <div class="flex items-center gap-2">
+          <i data-lucide="sparkles" class="w-5 h-5" style="color: var(--accent);"></i>
+          <h3 class="font-bold text-lg">AI Endpoint Settings (BYOE)</h3>
+        </div>
+        <button id="ai-modal-close" class="sp-btn-secondary !p-1.5" aria-label="Close"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div class="text-xs rounded-lg p-3 mb-4" style="background: var(--accent-soft); color: var(--text);">
+        <strong>Privacy Notice:</strong> Your API key is stored <em>only</em> in this browser's <code>localStorage</code> and sent directly from your device to your chosen AI endpoint. No server ever sees your key.
+      </div>
+      <form id="ai-settings-form" class="space-y-3.5">
+        <div>
+          <label class="block text-xs font-semibold mb-1">AI Provider</label>
+          <select id="ai-provider" class="sp-input">
+            <option value="gemini">Google Gemini API</option>
+            <option value="openai">OpenAI-Compatible (OpenAI, OpenRouter, Groq, etc.)</option>
+          </select>
+        </div>
+        <div id="ai-base-url-wrap">
+          <label class="block text-xs font-semibold mb-1">Base URL</label>
+          <input type="url" id="ai-base-url" class="sp-input" placeholder="https://api.openai.com/v1" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1">Model Name</label>
+          <input type="text" id="ai-model" class="sp-input" placeholder="gemini-2.5-flash" />
+          <p id="ai-model-hint" class="text-[11px] mt-1" style="color: var(--text-muted);">Recommended: <code>gemini-2.5-flash</code> or <code>gemini-2.5-pro</code></p>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1">API Key</label>
+          <input type="password" id="ai-api-key" class="sp-input" placeholder="Paste your API key" autocomplete="off" />
+        </div>
+        <div class="flex items-center justify-between pt-2">
+          <button type="button" id="ai-clear-key" class="text-xs font-medium hover:underline" style="color: var(--danger);">Clear Key</button>
+          <div class="flex gap-2">
+            <button type="button" id="ai-cancel-btn" class="sp-btn-secondary">Cancel</button>
+            <button type="submit" class="sp-btn-primary">Save Settings</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Confirm Modal (replaces window.confirm) -->
+  <div id="confirm-modal" class="modal-backdrop hidden">
+    <div class="modal-panel sp-surface max-w-sm p-5">
+      <h3 id="confirm-title" class="font-bold text-base mb-2">Confirm Action</h3>
+      <p id="confirm-msg" class="text-sm mb-4" style="color: var(--text-muted);"></p>
+      <div class="flex justify-end gap-2">
+        <button id="confirm-cancel" class="sp-btn-secondary">Cancel</button>
+        <button id="confirm-ok" class="sp-btn-primary" style="background: var(--danger);">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast-container"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
